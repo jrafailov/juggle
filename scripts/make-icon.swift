@@ -24,23 +24,67 @@ func draw(_ px: Int) -> NSBitmapImageRep {
     NSGradient(colors: [NSColor(srgbRed: 0.33, green: 0.20, blue: 0.85, alpha: 1),
                         NSColor(srgbRed: 0.10, green: 0.45, blue: 0.98, alpha: 1)])!.draw(in: body, angle: -60)
 
-    // A switcher panel: dark translucent card with rows, the second one selected.
-    let panel = NSBezierPath(roundedRect: r(210, 262, 604, 532), xRadius: 60 * s, yRadius: 60 * s)
-    NSColor(white: 0.08, alpha: 0.78).setFill(); panel.fill()
-    NSColor(white: 1, alpha: 0.18).setStroke(); panel.lineWidth = 4 * s; panel.stroke()
+    // The juggle: a dotted arc, with three little windows tossed along it.
+    let arc = NSBezierPath(ovalIn: NSRect(x: 252 * s, y: 222 * s, width: 520 * s, height: 520 * s))
+    arc.lineWidth = 16 * s
+    arc.lineCapStyle = .round
+    arc.setLineDash([0.1, 44 * s], count: 2, phase: 0)
+    NSColor(white: 1, alpha: 0.5).setStroke(); arc.stroke()
 
-    let rows: [(CGFloat, Bool)] = [(660, false), (548, true), (436, false), (324, false)]
-    for (y, selected) in rows {
-        if selected {
-            let sel = NSBezierPath(roundedRect: r(236, y - 10, 552, 104), xRadius: 26 * s, yRadius: 26 * s)
-            NSColor(srgbRed: 0.18, green: 0.55, blue: 1, alpha: 1).setFill(); sel.fill()
+    // (center x, center y, size, tilt in degrees, accent color, highlighted)
+    let windows: [(CGFloat, CGFloat, CGFloat, CGFloat, NSColor, Bool)] = [
+        (300, 352, 210, 16, NSColor(srgbRed: 1.00, green: 0.45, blue: 0.40, alpha: 1), false),
+        (512, 712, 250, 0, NSColor(srgbRed: 1.00, green: 0.78, blue: 0.20, alpha: 1), true),
+        (724, 352, 210, -16, NSColor(srgbRed: 0.30, green: 0.85, blue: 0.55, alpha: 1), false),
+    ]
+    for (cx, cy, size, tilt, accent, highlighted) in windows {
+        NSGraphicsContext.saveGraphicsState()
+        let t = NSAffineTransform()
+        t.translateX(by: cx * s, yBy: cy * s)
+        t.rotate(byDegrees: tilt)
+        t.concat()
+        let w = size, h = size * 0.78
+        let frame = NSRect(x: -w / 2 * s, y: -h / 2 * s, width: w * s, height: h * s)
+
+        let sh = NSShadow()
+        sh.shadowColor = NSColor.black.withAlphaComponent(0.35)
+        sh.shadowBlurRadius = 30 * s
+        sh.shadowOffset = NSSize(width: 0, height: -14 * s)
+        NSGraphicsContext.saveGraphicsState()
+        sh.set()
+        let win = NSBezierPath(roundedRect: frame, xRadius: 0.13 * w * s, yRadius: 0.13 * w * s)
+        NSColor.white.setFill(); win.fill()
+        NSGraphicsContext.restoreGraphicsState()
+
+        // Title bar in the window's accent color, with traffic lights.
+        NSGraphicsContext.saveGraphicsState()
+        win.addClip()
+        accent.setFill()
+        NSRect(x: frame.minX, y: frame.maxY - 0.26 * h * s, width: frame.width, height: 0.26 * h * s).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        let dot = 0.07 * w * s
+        for i in 0..<3 {
+            NSColor(white: 1, alpha: 0.9).setFill()
+            NSBezierPath(ovalIn: NSRect(x: frame.minX + 0.09 * w * s + CGFloat(i) * dot * 1.6,
+                                        y: frame.maxY - 0.13 * h * s - dot / 2, width: dot, height: dot)).fill()
         }
-        let alpha: CGFloat = selected ? 1 : 0.55
-        NSColor(white: 1, alpha: alpha).setFill()
-        NSBezierPath(roundedRect: r(276, y + 14, 56, 56), xRadius: 14 * s, yRadius: 14 * s).fill()   // app icon
-        NSColor(white: 1, alpha: alpha * 0.9).setFill()
-        NSBezierPath(roundedRect: r(362, y + 30, selected ? 340 : 280, 24), xRadius: 12 * s, yRadius: 12 * s).fill() // title
+        // Content lines.
+        for (i, frac) in [0.72, 0.5].enumerated() {
+            NSColor(white: 0.82, alpha: 1).setFill()
+            NSBezierPath(roundedRect: NSRect(x: frame.minX + 0.11 * w * s,
+                                             y: frame.minY + (0.42 - CGFloat(i) * 0.2) * h * s,
+                                             width: CGFloat(frac) * w * s, height: 0.09 * h * s),
+                         xRadius: 0.045 * h * s, yRadius: 0.045 * h * s).fill()
+        }
+        if highlighted {
+            NSColor(white: 1, alpha: 0.95).setStroke()
+            let ring = NSBezierPath(roundedRect: frame.insetBy(dx: -14 * s, dy: -14 * s),
+                                    xRadius: 0.13 * w * s + 14 * s, yRadius: 0.13 * w * s + 14 * s)
+            ring.lineWidth = 9 * s; ring.stroke()
+        }
+        NSGraphicsContext.restoreGraphicsState()
     }
+
     NSGraphicsContext.restoreGraphicsState()
     return rep
 }

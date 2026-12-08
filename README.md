@@ -12,6 +12,10 @@ It brings together the best parts of two apps I love, [Contexts](https://context
 
 **Why open source?** Writing code is cheap now. A tool this useful should just be free for anyone who wants it.
 
+> **Disclaimer: this app is completely vibe coded.** It was built by prompting an AI, not written line by line by hand. It works well for me and has a test suite, but expect rough edges. It uses undocumented macOS APIs and needs Accessibility permission, so read the code if that matters to you, and use it at your own risk. Bug reports and PRs are welcome.
+
+**Private by design.** Juggle never touches the network: no accounts, no analytics, no telemetry, no update pings. Your settings stay on your Mac in a single preferences file, and window titles and recency are only ever kept in memory.
+
 ## Features
 
 - **⌘Tab switches windows, not apps**: every window on every Space, most recently used first.

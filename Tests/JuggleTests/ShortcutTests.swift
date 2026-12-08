@@ -12,6 +12,10 @@ struct ShortcutTests {
         body()
         ShortcutStore.defaults.removePersistentDomain(forName: name)
         ShortcutStore.defaults = saved
+        // removePersistentDomain leaves an empty plist behind; delete it so test runs don't litter.
+        let plist = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Preferences/\(name).plist")
+        try? FileManager.default.removeItem(at: plist)
     }
 
     @Test func displaysModifiersInMacOrder() {
