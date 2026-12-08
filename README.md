@@ -2,7 +2,15 @@
 
 <img src="Resources/AppIcon.png" width="128" align="right" alt="Juggle icon">
 
-Juggle is a fast, free, open-source window switcher and window snapper for macOS: a supercharged ⌘Tab. Hold ⌘ and tap Tab to cycle through every window, or type to filter. Snap windows with ⌃⌥ shortcuts.
+**An all-in-one window manager for macOS.** Free, open source, and fast.
+
+If you write code, you know the deal. A few hours in you've got three editors, five terminals, a dozen browser windows and a couple of docs open across every Space, and macOS does a pretty bad job of helping you keep track of any of it. ⌘Tab only knows about apps, windows pile up on top of each other, and you lose your train of thought hunting for the one you wanted.
+
+Juggle fixes that. Jump straight from window to window, find anything by typing a few letters, snap windows into place from the keyboard, and let the windows you've stopped using quietly tuck themselves away. It runs in the background, stays light on memory, and responds instantly, so it streamlines your flow instead of getting in the way.
+
+It brings together the best parts of two apps I love, [Contexts](https://contexts.co) for switching and [Rectangle](https://rectangleapp.com) for snapping, plus a smart auto-minimizer, in one small app. Both are great; go check them out.
+
+**Why open source?** Writing code is cheap now. A tool this useful should just be free for anyone who wants it.
 
 ## Features
 
@@ -13,6 +21,9 @@ Juggle is a fast, free, open-source window switcher and window snapper for macOS
 - **⌥S search**: fuzzy search across all windows
 - Minimized and hidden windows are included and restored when you pick them
 - **Window snapping** with Rectangle-style ⌃⌥ shortcuts, all remappable
+- **Auto-minimize**: windows you haven't touched in a while (or the oldest ones, once too many
+  are open) go to the Dock. Only counts time you're actually at the Mac, and never touches the
+  window you're in. Off by default.
 - **Window previews** of the selected window (optional, needs Screen Recording)
 - Fast: apps are queried in parallel with a per-app timeout, so a frozen app never stalls the panel
 - Lives in the menu bar. Open Juggle from Spotlight or Applications to get its window: a welcome
