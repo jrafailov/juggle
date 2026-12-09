@@ -1,5 +1,8 @@
 import AppKit
 import ApplicationServices
+import os
+
+private let log = Logger(subsystem: "io.github.jrafailov.Juggle", category: "minimizer")
 
 /// Decides which visible windows are stale. Pure, so it can be unit tested.
 struct MinimizePolicy {
@@ -39,10 +42,11 @@ final class Minimizer {
     private(set) var activeTime: TimeInterval = 0
 
     private let store: WindowStore
-    private var timer: Timer?
     private var firstSeen: [String: TimeInterval] = [:]
     /// Paused while the switcher is open, so windows don't vanish under the user.
     var isPaused: () -> Bool = { false }
+    /// Reports each check: how many windows were on screen and how many got minimized.
+    var onRun: ((_ visible: Int, _ minimized: Int) -> Void)?
 
     private static let tick: TimeInterval = 15
     private static let idleGrace: TimeInterval = 60
@@ -68,9 +72,23 @@ final class Minimizer {
         if isEnabled && ticks % Self.checkEvery == 0 { run() }
     }
 
+    /// Tidy up now: keep only the `keep` most recently used windows on screen, minimize the rest.
+    /// Works whether or not automatic minimizing is on.
+    func tidy(keep: Int) {
+        run(force: true, policy: MinimizePolicy(idleLimit: nil, maxVisible: max(keep, 1)))
+    }
+
     /// Minimizes stale windows on the current Space(s).
-    func run() {
-        guard isEnabled, AX.isTrusted, !isPaused() else { return }
+    /// - Parameter force: run even if disabled or paused (manual commands).
+    func run(force: Bool = false, policy: MinimizePolicy? = nil) {
+        log.notice("run requested (force: \(force, privacy: .public), enabled: \(self.isEnabled, privacy: .public))")
+        guard force || (isEnabled && !isPaused()) else { return }
+        guard AX.isTrusted else {
+            log.notice("skipped: Accessibility permission not granted")
+            onRun?(-1, 0)
+            return
+        }
+        let policy = policy ?? self.policy
         guard policy.idleLimit != nil || policy.maxVisible != nil else { return }
         let onScreen = Self.onScreenWindowIDs()
         let items = store.snapshot(includeWindowless: false).filter { item in
@@ -91,11 +109,15 @@ final class Minimizer {
         // Never minimize the window you're in, even if the recency data says otherwise.
         let focused = Self.focusedWindowID()
         let stale = Set(policy.stale(candidates, now: now))
+        var minimized = 0
         for item in items where stale.contains(item.mruKey) && item.windowID != focused {
-            if let element = item.element {
-                AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
+            if let element = item.element,
+               AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanTrue) == .success {
+                minimized += 1
             }
         }
+        log.notice("checked \(items.count, privacy: .public) windows, minimized \(minimized, privacy: .public)")
+        onRun?(items.count, minimized)
     }
 
     private static func onScreenWindowIDs() -> Set<CGWindowID> {

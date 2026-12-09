@@ -28,6 +28,7 @@ It brings together the best parts of two apps I love, [Contexts](https://context
 - **Auto-minimize**: windows you haven't touched in a while (or the oldest ones, once too many
   are open) go to the Dock. Only counts time you're actually at the Mac, and never touches the
   window you're in. Off by default.
+- **⌃⌥M tidy up**: one key minimizes everything except the windows you used most recently
 - **Window previews** of the selected window (optional, needs Screen Recording)
 - Fast: apps are queried in parallel with a per-app timeout, so a frozen app never stalls the panel
 - Lives in the menu bar. Open Juggle from Spotlight or Applications to get its window: a welcome
@@ -78,6 +79,12 @@ Untick “Replace ⌘Tab and ⌘`” in the menu bar menu to get the macOS short
 | ⌃⌥ Delete | Restore the original size |
 
 Turn snapping off from the menu bar icon if you keep using Rectangle.
+
+### Tidy up
+
+| Key | Action |
+| --- | --- |
+| ⌃⌥M | Minimize everything except your 3 most recently used windows (number and shortcut are configurable) |
 
 ## Build
 

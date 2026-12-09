@@ -14,6 +14,7 @@ final class AppModel: ObservableObject {
         static let autoMinimize = "autoMinimize"
         static let minimizeAfterMinutes = "minimizeAfterMinutes"
         static let maxVisibleWindows = "maxVisibleWindows"
+        static let tidyKeep = "tidyKeep"
     }
 
     private let defaults = UserDefaults.standard
@@ -30,12 +31,18 @@ final class AppModel: ObservableObject {
     @Published var minimizeAfterMinutes: Int { didSet { save(minimizeAfterMinutes, Key.minimizeAfterMinutes) } }
     /// 0 = no cap.
     @Published var maxVisibleWindows: Int { didSet { save(maxVisibleWindows, Key.maxVisibleWindows) } }
+    /// How many recent windows the ⌃⌥M tidy-up keeps on screen.
+    @Published var tidyKeep: Int { didSet { save(tidyKeep, Key.tidyKeep) } }
 
     // Live status, refreshed by `refresh()`.
     @Published private(set) var accessibilityGranted = AX.isTrusted
     @Published private(set) var screenRecordingGranted = PreviewProvider.hasPermission
     @Published private(set) var loginItemStatus = SMAppService.mainApp.status
     @Published var switcherRunning = false
+    /// Last auto-minimize result, shown on its settings page.
+    @Published var minimizerStatus = ""
+    /// Tidy up now: minimize all but the most recent windows (set by AppDelegate).
+    var minimizeNow: (() -> Void)?
     @Published var secureInputActive = false
     /// True while a shortcut recorder is capturing keys (global hotkeys are paused).
     @Published var isRecordingShortcut = false { didSet { if isRecordingShortcut != oldValue { onChange?() } } }
@@ -51,6 +58,7 @@ final class AppModel: ObservableObject {
         func int(_ key: String, _ def: Int) -> Int { UserDefaults.standard.object(forKey: key) as? Int ?? def }
         minimizeAfterMinutes = int(Key.minimizeAfterMinutes, 30)
         maxVisibleWindows = int(Key.maxVisibleWindows, 8)
+        tidyKeep = int(Key.tidyKeep, 3)
     }
 
     private func save(_ value: some Any, _ key: String) {

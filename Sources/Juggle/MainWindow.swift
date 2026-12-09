@@ -601,10 +601,33 @@ struct MinimizerPage: View {
                     Text("No limit").tag(0)
                 }
             } footer: {
-                Text("A window is minimized when either rule applies. Full-screen windows and hidden apps are left alone.")
+                Text("A window is minimized when either rule applies. Checks run every minute while you're using the Mac. Full-screen windows and hidden apps are left alone.")
                     .foregroundStyle(.secondary)
             }
             .disabled(!model.autoMinimize)
+
+            Section {
+                LabeledContent("Tidy up now") {
+                    ShortcutRecorder(id: "tidy", defaultShortcut: ShortcutStore.tidyDefault)
+                }
+                Picker("Keep on screen", selection: $model.tidyKeep) {
+                    ForEach(1...8, id: \.self) { n in
+                        Text(n == 1 ? "Only the window I'm in" : "My \(n) most recent windows").tag(n)
+                    }
+                }
+                HStack {
+                    Text(model.minimizerStatus.isEmpty ? "No checks yet." : model.minimizerStatus)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Tidy Up Now") { model.minimizeNow?() }
+                        .disabled(!model.accessibilityGranted)
+                }
+            } header: {
+                Text("Tidy up on demand")
+            } footer: {
+                Text("Press the shortcut any time to minimize everything except the windows you used most recently. Works even with automatic minimizing off.")
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
     }

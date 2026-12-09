@@ -103,4 +103,7 @@ enum ShortcutStore {
 
     static var searchDefault: Shortcut { Shortcut(kVK_ANSI_S, optionKey) }
     static var search: Shortcut? { shortcut(for: "search", default: searchDefault) }
+
+    static var tidyDefault: Shortcut { Shortcut(kVK_ANSI_M, controlKey | optionKey) }
+    static var tidy: Shortcut? { shortcut(for: "tidy", default: tidyDefault) }
 }
