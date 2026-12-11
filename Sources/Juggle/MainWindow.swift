@@ -405,6 +405,7 @@ struct SwitcherPage: View {
 struct SnappingPage: View {
     @EnvironmentObject var model: AppModel
     @State private var rectangleRunning = false
+    @State private var systemTilingOn = false
 
     private let groups: [(String, [Snapper.Action])] = [
         ("Halves", [.leftHalf, .rightHalf, .topHalf, .bottomHalf]),
@@ -437,6 +438,18 @@ struct SnappingPage: View {
                     .padding(.bottom, 8)
             }
 
+            Section {
+                Toggle("Snap windows by dragging them to a screen edge", isOn: $model.dragSnapping)
+                if systemTilingOn && model.dragSnapping {
+                    Label("macOS is also tiling windows at screen edges. Turn off \u{201C}Drag windows to screen edges to tile\u{201D} in System Settings, Desktop & Dock, or you'll get both.",
+                          systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
+            } footer: {
+                Text("A preview box shows where the window will land. Sides give halves, the top maximizes, and corners give quarters.")
+                    .foregroundStyle(.secondary)
+            }
+
             ForEach(groups, id: \.0) { group in
                 Section(group.0) {
                     ForEach(group.1) { action in
@@ -463,6 +476,11 @@ struct SnappingPage: View {
         .formStyle(.grouped)
         .onAppear {
             rectangleRunning = !NSRunningApplication.runningApplications(withBundleIdentifier: "com.knollsoft.Rectangle").isEmpty
+            // macOS 15 added its own edge tiling, on unless the user turned it off.
+            if #available(macOS 15, *) {
+                systemTilingOn = UserDefaults(suiteName: "com.apple.WindowManager")?
+                    .object(forKey: "EnableTilingByEdgeDrag") as? Bool ?? true
+            }
         }
     }
 }

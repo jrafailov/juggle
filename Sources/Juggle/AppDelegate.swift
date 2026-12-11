@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store = WindowStore()
     private let tap = SwitchTap()
     private let snapper = Snapper()
+    private lazy var dragSnapper = DragSnapper(snapper: snapper)
     private lazy var switcher = SwitcherController(store: store)
     private lazy var tidier = Tidier(store: store)
     private lazy var mainWindow = MainWindowController(model: model)
@@ -93,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let paused = model.isRecordingShortcut
         snapper.isEnabled = model.windowSnapping && !paused
         snapper.reload()
+        dragSnapper.isEnabled = model.dragSnapping
         if let s = ShortcutStore.search, !paused {
             searchHotKey = nil
             searchHotKey = HotKey(keyCode: s.keyCode, modifiers: s.modifiers) { [weak self] in

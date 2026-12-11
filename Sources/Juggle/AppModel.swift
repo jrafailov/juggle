@@ -9,6 +9,7 @@ final class AppModel: ObservableObject {
         static let replaceCommandTab = "replaceCommandTab"
         static let showPreviews = "showWindowPreviews"
         static let windowSnapping = "windowSnapping"
+        static let dragSnapping = "dragSnapping"
         static let showMenuBarIcon = "showMenuBarIcon"
         static let onboarded = "onboarded"
         static let autoMinimize = "autoMinimize"
@@ -24,6 +25,8 @@ final class AppModel: ObservableObject {
     @Published var replaceCommandTab: Bool { didSet { save(replaceCommandTab, Key.replaceCommandTab) } }
     @Published var showPreviews: Bool { didSet { save(showPreviews, Key.showPreviews) } }
     @Published var windowSnapping: Bool { didSet { save(windowSnapping, Key.windowSnapping) } }
+    /// Snap by dragging a window to a screen edge, with a preview of where it lands.
+    @Published var dragSnapping: Bool { didSet { save(dragSnapping, Key.dragSnapping) } }
     @Published var showMenuBarIcon: Bool { didSet { save(showMenuBarIcon, Key.showMenuBarIcon) } }
     @Published var onboarded: Bool { didSet { save(onboarded, Key.onboarded) } }
     // The first two keep their original stored names so existing settings carry over.
@@ -53,6 +56,7 @@ final class AppModel: ObservableObject {
         replaceCommandTab = bool(Key.replaceCommandTab, true)
         showPreviews = bool(Key.showPreviews, true)
         windowSnapping = bool(Key.windowSnapping, true)
+        dragSnapping = bool(Key.dragSnapping, true)
         showMenuBarIcon = bool(Key.showMenuBarIcon, true)
         onboarded = bool(Key.onboarded, false)
         autoHide = bool(Key.autoMinimize, false)

@@ -25,6 +25,8 @@ It brings together the best parts of two apps I love, [Contexts](https://context
 - **⌥S search**: fuzzy search across all windows
 - Minimized and hidden windows are included and restored when you pick them
 - **Window snapping** with Rectangle-style ⌃⌥ shortcuts, all remappable
+- **Drag to snap**: drag a window to a screen edge or corner and a preview box shows where it
+  will land. Sides give halves, the top maximizes, corners give quarters.
 - **Auto-hide**: apps you haven't touched in a while (or the least recently used ones, once too
   many are visible) get hidden, just like ⌘H, so nothing piles up in the Dock. Only counts time
   you're actually at the Mac, and never touches the app you're in. Off by default.

@@ -15,6 +15,31 @@ struct SnapperTests {
         Snapper.target(for: action, frame: frame ?? window, screens: screens ?? [laptop])
     }
 
+    @Test func draggingToEdgesPicksASnap() {
+        let screens = [laptop, external]
+        func zone(_ x: CGFloat, _ y: CGFloat) -> Snapper.Action? {
+            DragSnapper.zone(at: CGPoint(x: x, y: y), screens: screens)?.action
+        }
+        #expect(zone(0, 450) == .leftHalf)
+        #expect(zone(700, 0) == .maximize)
+        #expect(zone(0, 40) == .topLeft)
+        #expect(zone(50, 0) == .topLeft)
+        #expect(zone(0, 880) == .bottomLeft)
+        #expect(zone(3359, 500) == .rightHalf)
+        #expect(zone(3359, 1079) == .bottomRight)
+        #expect(zone(700, 899) == nil)
+        #expect(zone(700, 450) == nil)
+        // The preview lands on the display the cursor is on.
+        #expect(DragSnapper.zone(at: CGPoint(x: 3359, y: 500), screens: screens)?.screen == external)
+    }
+
+    @Test func onlyAMoveCountsAsADrag() {
+        #expect(DragSnapper.isMove(from: window, to: window.offsetBy(dx: -150, dy: 10)))
+        #expect(!DragSnapper.isMove(from: window, to: window))
+        // Resizing from the top-left corner moves the origin too, but changes the size.
+        #expect(!DragSnapper.isMove(from: window, to: CGRect(x: 100, y: 150, width: 900, height: 550)))
+    }
+
     @Test func halvesFillTheVisibleArea() {
         #expect(target(.leftHalf) == CGRect(x: 0, y: 25, width: 720, height: 875))
         #expect(target(.rightHalf) == CGRect(x: 720, y: 25, width: 720, height: 875))

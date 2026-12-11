@@ -118,6 +118,13 @@ final class Snapper {
         setFrame(window, target)
     }
 
+    /// Snaps a window that was dragged to a screen edge. `original` is where the drag began.
+    func snap(_ window: AXUIElement, to target: CGRect, from original: CGRect) {
+        let id = Private.windowID(of: window) ?? 0
+        if restoreFrames[id] == nil { restoreFrames[id] = original }
+        setFrame(window, target)
+    }
+
     /// A display in top-left-origin global coordinates.
     struct Screen: Equatable {
         var full: CGRect
@@ -203,7 +210,7 @@ final class Snapper {
         return AX.element(axApp, kAXFocusedWindowAttribute) ?? AX.element(axApp, kAXMainWindowAttribute)
     }
 
-    private func frame(of window: AXUIElement) -> CGRect? {
+    func frame(of window: AXUIElement) -> CGRect? {
         var origin = CGPoint.zero, size = CGSize.zero
         guard let p = AX.get(window, kAXPositionAttribute), let s = AX.get(window, kAXSizeAttribute),
               AXValueGetValue(p as! AXValue, .cgPoint, &origin), AXValueGetValue(s as! AXValue, .cgSize, &size)
@@ -233,7 +240,7 @@ final class Snapper {
     }
 
     /// Screens in AX coordinates, sorted left to right.
-    private static func axScreens() -> [Screen] {
+    static func axScreens() -> [Screen] {
         guard let primaryHeight = NSScreen.screens.first?.frame.maxY else { return [] }
         func flip(_ r: CGRect) -> CGRect { CGRect(x: r.minX, y: primaryHeight - r.maxY, width: r.width, height: r.height) }
         return NSScreen.screens.map { Screen(full: flip($0.frame), visible: flip($0.visibleFrame)) }
