@@ -2,11 +2,13 @@
 
 <img src="Resources/AppIcon.png" width="100" align="right" alt="Juggle app icon">
 
-**Find the window you want and put it where you need it.**
+**The all-in-one window manager for macOS.**
 
-Juggle is a free, open-source window manager for macOS. Use ⌘Tab to jump between individual windows across Spaces, type a few letters to find one by name, or snap two windows side by side. When your desktop gets crowded, Juggle can hide the apps you haven't used in a while.
+Managing windows on a Mac can be a mess. You hit ⌘Tab, land in the right app, and still have to hunt for the window you wanted.
 
-It lives in your menu bar and runs entirely on your Mac.
+Juggle gives ⌘Tab a big upgrade. Switch directly to individual windows across Spaces, see a preview of the selected window, or type a few letters to find it. Juggle can automatically hide apps you haven't used in a while. When you want to rearrange your workspace, drag a window to a screen edge or corner to snap it into place, or use a keyboard shortcut.
+
+It's free, open source, and runs entirely on your Mac from the menu bar.
 
 <p align="center">
   <img src="docs/screenshots/switcher-panel.png" width="460" alt="The Juggle switcher listing ten windows from several apps, with one selected">
