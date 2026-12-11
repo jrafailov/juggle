@@ -156,6 +156,25 @@ final class SwitcherController: NSObject, NSWindowDelegate, NSTextFieldDelegate,
         }
     }
 
+    #if DEBUG
+    /// Dev aid: shows the ⌘Tab panel filled with made-up windows and returns its window number.
+    func showDemo(_ items: [WindowItem]) -> Int {
+        mode = .allWindows
+        cycling = true
+        previewsEnabled = false
+        cycleQuery = ""
+        screen = NSScreen.main
+        all = items
+        shown = items
+        measureColumns()
+        table.reloadData()
+        select(1)
+        layoutPanel(reposition: true)
+        panel.orderFrontRegardless()
+        return panel.windowNumber
+    }
+    #endif
+
     // MARK: Shared
 
     private func load(store snapshot: (WindowStore) -> [WindowItem]) {

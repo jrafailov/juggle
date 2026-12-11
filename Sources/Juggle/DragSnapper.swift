@@ -170,7 +170,9 @@ final class DragSnapper {
 }
 
 /// The translucent box that previews where a dragged window will land.
-private final class SnapOverlay {
+final class SnapOverlay {
+    var windowNumber: Int { panel.windowNumber }
+
     private lazy var panel: NSPanel = {
         let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                             backing: .buffered, defer: true)

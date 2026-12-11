@@ -40,6 +40,8 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     }
 
     #if DEBUG
+    var debugWindow: NSWindow? { window }
+
     /// Dev aid: renders every page to PNGs in `dir` (run the debug binary with `--snapshot <dir>`).
     func snapshotPages(to dir: String, done: @escaping () -> Void) {
         var pages = Page.allCases
@@ -47,7 +49,10 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             guard let page = pages.first, let view = window?.contentView else { return done() }
             pages.removeFirst()
             navigation.page = page
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            // Inactive windows draw greyed-out controls, so make sure we're in front.
+            NSApp.activate(ignoringOtherApps: true)
+            view.window?.makeKeyAndOrderFront(nil)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 // CGWindowListCreateImage is hidden from Swift in newer SDKs; an app may always capture its own windows.
                 typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
                 if let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage"),
@@ -60,7 +65,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             }
         }
         show()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { next() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { next() }
     }
     #endif
 
@@ -774,7 +779,7 @@ struct AboutPage: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 112, height: 112)
                 Text("Juggle").font(.largeTitle.weight(.semibold))
                 Text("Version \(model.version)").foregroundStyle(.secondary)
-                Text("Super Tab: a free, open-source window switcher and window snapper for macOS.")
+                Text("A free, open-source window switcher, snapper and tidier for macOS.")
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 420)
 

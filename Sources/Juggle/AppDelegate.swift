@@ -72,7 +72,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         #if DEBUG
         if let i = CommandLine.arguments.firstIndex(of: "--snapshot"), i + 1 < CommandLine.arguments.count {
-            mainWindow.snapshotPages(to: CommandLine.arguments[i + 1]) { NSApp.terminate(nil) }
+            let dir = CommandLine.arguments[i + 1]
+            mainWindow.snapshotPages(to: dir) { [self] in
+                let panel = switcher.showDemo(Snapshots.demoItems())
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [self] in
+                    Snapshots.capture(windows: [panel], to: "\(dir)/switcher-panel.png")
+                    switcher.hide(restorePrevious: false)
+                    mainWindow.show(.welcome)
+                    guard let window = mainWindow.debugWindow else { return NSApp.terminate(nil) }
+                    Snapshots.dragToSnap(window: window, to: "\(dir)/drag-to-snap.png") { NSApp.terminate(nil) }
+                }
+            }
             return
         }
         #endif
