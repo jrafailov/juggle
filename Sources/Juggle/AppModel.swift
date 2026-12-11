@@ -13,7 +13,7 @@ final class AppModel: ObservableObject {
         static let onboarded = "onboarded"
         static let autoMinimize = "autoMinimize"
         static let minimizeAfterMinutes = "minimizeAfterMinutes"
-        static let maxVisibleWindows = "maxVisibleWindows"
+        static let maxVisibleApps = "maxVisibleApps"
         static let tidyKeep = "tidyKeep"
     }
 
@@ -26,12 +26,13 @@ final class AppModel: ObservableObject {
     @Published var windowSnapping: Bool { didSet { save(windowSnapping, Key.windowSnapping) } }
     @Published var showMenuBarIcon: Bool { didSet { save(showMenuBarIcon, Key.showMenuBarIcon) } }
     @Published var onboarded: Bool { didSet { save(onboarded, Key.onboarded) } }
-    @Published var autoMinimize: Bool { didSet { save(autoMinimize, Key.autoMinimize) } }
+    // The first two keep their original stored names so existing settings carry over.
+    @Published var autoHide: Bool { didSet { save(autoHide, Key.autoMinimize) } }
     /// 0 = no idle limit.
-    @Published var minimizeAfterMinutes: Int { didSet { save(minimizeAfterMinutes, Key.minimizeAfterMinutes) } }
+    @Published var hideAfterMinutes: Int { didSet { save(hideAfterMinutes, Key.minimizeAfterMinutes) } }
     /// 0 = no cap.
-    @Published var maxVisibleWindows: Int { didSet { save(maxVisibleWindows, Key.maxVisibleWindows) } }
-    /// How many recent windows the ⌃⌥M tidy-up keeps on screen.
+    @Published var maxVisibleApps: Int { didSet { save(maxVisibleApps, Key.maxVisibleApps) } }
+    /// How many recent apps the ⌃⌥M tidy-up keeps visible.
     @Published var tidyKeep: Int { didSet { save(tidyKeep, Key.tidyKeep) } }
 
     // Live status, refreshed by `refresh()`.
@@ -39,10 +40,10 @@ final class AppModel: ObservableObject {
     @Published private(set) var screenRecordingGranted = PreviewProvider.hasPermission
     @Published private(set) var loginItemStatus = SMAppService.mainApp.status
     @Published var switcherRunning = false
-    /// Last auto-minimize result, shown on its settings page.
-    @Published var minimizerStatus = ""
-    /// Tidy up now: minimize all but the most recent windows (set by AppDelegate).
-    var minimizeNow: (() -> Void)?
+    /// Last tidy result, shown on its settings page.
+    @Published var tidyStatus = ""
+    /// Tidy up now: hide all but the most recent apps (set by AppDelegate).
+    var tidyNow: (() -> Void)?
     @Published var secureInputActive = false
     /// True while a shortcut recorder is capturing keys (global hotkeys are paused).
     @Published var isRecordingShortcut = false { didSet { if isRecordingShortcut != oldValue { onChange?() } } }
@@ -54,10 +55,10 @@ final class AppModel: ObservableObject {
         windowSnapping = bool(Key.windowSnapping, true)
         showMenuBarIcon = bool(Key.showMenuBarIcon, true)
         onboarded = bool(Key.onboarded, false)
-        autoMinimize = bool(Key.autoMinimize, false)
+        autoHide = bool(Key.autoMinimize, false)
         func int(_ key: String, _ def: Int) -> Int { UserDefaults.standard.object(forKey: key) as? Int ?? def }
-        minimizeAfterMinutes = int(Key.minimizeAfterMinutes, 30)
-        maxVisibleWindows = int(Key.maxVisibleWindows, 8)
+        hideAfterMinutes = int(Key.minimizeAfterMinutes, 30)
+        maxVisibleApps = int(Key.maxVisibleApps, 6)
         tidyKeep = int(Key.tidyKeep, 3)
     }
 

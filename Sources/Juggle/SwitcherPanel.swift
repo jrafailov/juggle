@@ -96,7 +96,7 @@ final class WindowCell: NSTableCellView {
         icon.image = item.icon
         title.stringValue = item.displayTitle
         appWidth.constant = appColumnWidth
-        dimmed = item.isMinimized
+        dimmed = item.isMinimized || item.app.isHidden
         applyColors()
     }
 

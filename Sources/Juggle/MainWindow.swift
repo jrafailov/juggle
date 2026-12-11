@@ -75,7 +75,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
 }
 
 enum Page: String, CaseIterable, Identifiable {
-    case welcome, switcher, snapping, minimizer, general, permissions, about
+    case welcome, switcher, snapping, tidy, general, permissions, about
     var id: String { rawValue }
 
     var title: String {
@@ -83,7 +83,7 @@ enum Page: String, CaseIterable, Identifiable {
         case .welcome: return "Welcome"
         case .switcher: return "Switcher"
         case .snapping: return "Window Snapping"
-        case .minimizer: return "Auto-Minimize"
+        case .tidy: return "Tidy"
         case .general: return "General"
         case .permissions: return "Permissions"
         case .about: return "About"
@@ -95,7 +95,7 @@ enum Page: String, CaseIterable, Identifiable {
         case .welcome: return "hand.wave"
         case .switcher: return "rectangle.stack"
         case .snapping: return "rectangle.split.2x1"
-        case .minimizer: return "arrow.down.right.and.arrow.up.left"
+        case .tidy: return "eye.slash"
         case .general: return "gearshape"
         case .permissions: return "lock.shield"
         case .about: return "info.circle"
@@ -126,7 +126,7 @@ struct MainView: View {
                 case .welcome: WelcomePage()
                 case .switcher: SwitcherPage()
                 case .snapping: SnappingPage()
-                case .minimizer: MinimizerPage()
+                case .tidy: TidyPage()
                 case .general: GeneralPage()
                 case .permissions: PermissionsPage()
                 case .about: AboutPage()
@@ -564,68 +564,68 @@ struct ShortcutRecorder: View {
     }
 }
 
-// MARK: Auto-minimize
+// MARK: Tidy
 
-struct MinimizerPage: View {
+struct TidyPage: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
         Form {
             Section {
-                Toggle("Minimize windows I'm not using", isOn: $model.autoMinimize)
+                Toggle("Hide apps I'm not using", isOn: $model.autoHide)
                 if !model.accessibilityGranted {
                     HStack {
-                        StatusBadge(ok: false, okText: "", badText: "Needs Accessibility to minimize windows")
+                        StatusBadge(ok: false, okText: "", badText: "Needs Accessibility to tidy up")
                         Spacer()
                         Button("Allow…") { model.requestAccessibility() }
                     }
                 }
             } header: {
-                PageHeader(title: "Auto-Minimize",
-                           subtitle: "Keeps your screen tidy by sending windows you haven't touched to the Dock. They're one ⌘Tab away. Time only counts while you're using the Mac, and the window you're in is never minimized.")
+                PageHeader(title: "Tidy",
+                           subtitle: "Keeps your screen clear by hiding apps you haven't touched, just like ⌘H. Nothing piles up in the Dock, and they're one ⌘Tab away. Time only counts while you're using the Mac, and the app you're in is never hidden.")
                     .padding(.horizontal, -20)
                     .padding(.bottom, 8)
             }
 
             Section {
-                Picker("Minimize after", selection: $model.minimizeAfterMinutes) {
+                Picker("Hide after", selection: $model.hideAfterMinutes) {
                     ForEach([5, 10, 15, 30, 60, 120], id: \.self) { m in
                         Text(m < 60 ? "\(m) minutes unused" : "\(m / 60) hour\(m == 60 ? "" : "s") unused").tag(m)
                     }
                     Text("Never (cap only)").tag(0)
                 }
-                Picker("Keep at most", selection: $model.maxVisibleWindows) {
-                    ForEach([3, 4, 5, 6, 8, 10, 12, 15], id: \.self) { n in
-                        Text("\(n) windows on screen").tag(n)
+                Picker("Keep at most", selection: $model.maxVisibleApps) {
+                    ForEach([2, 3, 4, 5, 6, 8, 10], id: \.self) { n in
+                        Text("\(n) apps visible").tag(n)
                     }
                     Text("No limit").tag(0)
                 }
             } footer: {
-                Text("A window is minimized when either rule applies. Checks run every minute while you're using the Mac. Full-screen windows and hidden apps are left alone.")
+                Text("An app is hidden when either rule applies. Checks run every minute while you're using the Mac. Apps with a full-screen window are left alone.")
                     .foregroundStyle(.secondary)
             }
-            .disabled(!model.autoMinimize)
+            .disabled(!model.autoHide)
 
             Section {
                 LabeledContent("Tidy up now") {
                     ShortcutRecorder(id: "tidy", defaultShortcut: ShortcutStore.tidyDefault)
                 }
-                Picker("Keep on screen", selection: $model.tidyKeep) {
+                Picker("Keep visible", selection: $model.tidyKeep) {
                     ForEach(1...8, id: \.self) { n in
-                        Text(n == 1 ? "Only the window I'm in" : "My \(n) most recent windows").tag(n)
+                        Text(n == 1 ? "Only the app I'm in" : "My \(n) most recent apps").tag(n)
                     }
                 }
                 HStack {
-                    Text(model.minimizerStatus.isEmpty ? "No checks yet." : model.minimizerStatus)
+                    Text(model.tidyStatus.isEmpty ? "No checks yet." : model.tidyStatus)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("Tidy Up Now") { model.minimizeNow?() }
+                    Button("Tidy Up Now") { model.tidyNow?() }
                         .disabled(!model.accessibilityGranted)
                 }
             } header: {
                 Text("Tidy up on demand")
             } footer: {
-                Text("Press the shortcut any time to minimize everything except the windows you used most recently. Works even with automatic minimizing off.")
+                Text("Press the shortcut any time to hide everything except the apps you used most recently. Works even with automatic hiding off.")
                     .foregroundStyle(.secondary)
             }
         }

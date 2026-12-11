@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let tap = SwitchTap()
     private let snapper = Snapper()
     private lazy var switcher = SwitcherController(store: store)
-    private lazy var minimizer = Minimizer(store: store)
+    private lazy var tidier = Tidier(store: store)
     private lazy var mainWindow = MainWindowController(model: model)
     private var maintenanceTimer: Timer?
     /// Whether the macOS ⌘Tab/⌘` are currently enabled (they're handed back during Secure Input).
@@ -23,7 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cmdTabItem: NSMenuItem?
     private var previewsItem: NSMenuItem?
     private var snappingItem: NSMenuItem?
-    private var minimizeItem: NSMenuItem?
+    private var autoHideItem: NSMenuItem?
     private var tidyItem: NSMenuItem?
     private var launchAtLoginItem: NSMenuItem?
     private var searchItem: NSMenuItem?
@@ -50,19 +50,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.applySettings()
         }
         model.onChange = { [weak self] in self?.applySettings() }
-        store.clock = { [unowned self] in minimizer.activeTime }
-        minimizer.isPaused = { [weak self] in self?.switcher.isVisible ?? false }
-        minimizer.onRun = { [weak self] visible, minimized in
+        store.clock = { [unowned self] in tidier.activeTime }
+        tidier.isPaused = { [weak self] in self?.switcher.isVisible ?? false }
+        tidier.onRun = { [weak self] visible, hidden in
             if visible < 0 {
-                self?.model.minimizerStatus = "Juggle needs Accessibility permission to minimize windows."
+                self?.model.tidyStatus = "Juggle needs Accessibility permission to tidy up."
                 return
             }
             let time = Date().formatted(date: .omitted, time: .shortened)
-            self?.model.minimizerStatus = minimized == 0
-                ? "Last check \(time): \(visible) window\(visible == 1 ? "" : "s") on screen, none needed minimizing."
-                : "Last check \(time): minimized \(minimized) of \(visible) windows."
+            self?.model.tidyStatus = hidden == 0
+                ? "Last check \(time): \(visible) app\(visible == 1 ? "" : "s") visible, none needed hiding."
+                : "Last check \(time): hid \(hidden) of \(visible) apps."
         }
-        model.minimizeNow = { [weak self] in self?.tidyUp() }
+        model.tidyNow = { [weak self] in self?.tidyUp() }
         applySettings()
 
         maintenanceTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
@@ -106,13 +106,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             tidyHotKey = HotKey(keyCode: t.keyCode, modifiers: t.modifiers) { [weak self] in self?.tidyUp() }
         }
         switcher.previewsEnabled = model.showPreviews
-        minimizer.policy = MinimizePolicy(
-            idleLimit: model.minimizeAfterMinutes > 0 ? TimeInterval(model.minimizeAfterMinutes * 60) : nil,
-            maxVisible: model.maxVisibleWindows > 0 ? model.maxVisibleWindows : nil)
-        let turnedOn = model.autoMinimize && !minimizer.isEnabled
-        minimizer.isEnabled = model.autoMinimize
+        tidier.policy = TidyPolicy(
+            idleLimit: model.hideAfterMinutes > 0 ? TimeInterval(model.hideAfterMinutes * 60) : nil,
+            maxVisible: model.maxVisibleApps > 0 ? model.maxVisibleApps : nil)
+        let turnedOn = model.autoHide && !tidier.isEnabled
+        tidier.isEnabled = model.autoHide
         // Apply the rules right away when it's switched on, so the cap takes effect immediately.
-        if turnedOn { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.minimizer.run() } }
+        if turnedOn { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.tidier.run() } }
         updateCommandTab()
         updateStatusItem()
     }
@@ -196,8 +196,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         previewsItem = add(menu, "Show Window Previews", #selector(togglePreviews))
         previewsItem?.isHidden = !PreviewProvider.isSupported
         snappingItem = add(menu, "Window Snapping", #selector(toggleSnapping))
-        minimizeItem = add(menu, "Auto-Minimize Unused Windows", #selector(toggleMinimize))
-        tidyItem = add(menu, "Tidy Up Windows", #selector(minimizeNow))
+        autoHideItem = add(menu, "Auto-Hide Unused Apps", #selector(toggleAutoHide))
+        tidyItem = add(menu, "Tidy Up Windows", #selector(tidyNow))
         launchAtLoginItem = add(menu, "Launch at Login", #selector(toggleLaunchAtLogin))
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Juggle", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -266,13 +266,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func toggleSnapping() { model.windowSnapping.toggle() }
-    @objc private func toggleMinimize() { model.autoMinimize.toggle() }
-    @objc private func minimizeNow() { tidyUp() }
+    @objc private func toggleAutoHide() { model.autoHide.toggle() }
+    @objc private func tidyNow() { tidyUp() }
 
-    /// Keep only the few most recently used windows on screen; minimize the rest.
+    /// Keep only the few most recently used apps visible; hide the rest.
     private func tidyUp() {
         if !AX.isTrusted { return mainWindow.show(.permissions) }
-        minimizer.tidy(keep: model.tidyKeep)
+        tidier.tidy(keep: model.tidyKeep)
     }
 
     @objc private func toggleLaunchAtLogin() { model.setLaunchAtLogin(!model.launchAtLogin) }
@@ -285,7 +285,7 @@ extension AppDelegate: NSMenuDelegate {
         cmdTabItem?.state = model.replaceCommandTab ? .on : .off
         previewsItem?.state = model.showPreviews ? .on : .off
         snappingItem?.state = model.windowSnapping ? .on : .off
-        minimizeItem?.state = model.autoMinimize ? .on : .off
+        autoHideItem?.state = model.autoHide ? .on : .off
         tidyItem?.title = ShortcutStore.tidy.map { "Tidy Up Windows  (\($0.display))" } ?? "Tidy Up Windows"
         let login = model.loginItemStatus
         launchAtLoginItem?.state = login == .enabled ? .on : (login == .requiresApproval ? .mixed : .off)

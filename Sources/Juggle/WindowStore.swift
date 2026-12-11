@@ -43,7 +43,7 @@ final class WindowStore {
     private var mru: [String] = []
     /// When each MRU key was last focused, on `clock`.
     private var lastUsedAt: [String: TimeInterval] = [:]
-    /// Time source for recency (the minimizer swaps in its active-use clock).
+    /// Time source for recency (the tidier swaps in its active-use clock).
     /// Changing it drops existing timestamps, which were measured on the old clock.
     var clock: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime } {
         didSet { lastUsedAt.removeAll() }
